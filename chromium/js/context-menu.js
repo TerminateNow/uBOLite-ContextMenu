@@ -19,11 +19,12 @@
     Home: https://github.com/gorhill/uBlock
 */
 
-// Right-click (context) menu entries:
-// - "Create a custom filter": opens the element picker in the current tab.
-// - "Remove all custom filters for this site": deletes the custom filters
-//   which apply to the current site, and removes their effect from the page
-//   without reloading the tab.
+// Right-click (context) menu entry "Remove all custom filters for this site":
+// deletes the custom filters which apply to the current site, and removes
+// their effect from the page without reloading the tab.
+//
+// Keep it to a single entry: Chrome shows an extension's only entry at the
+// first level of the menu, but groups two or more under the extension name.
 
 import {
     customFiltersFromHostname,
@@ -37,7 +38,6 @@ import { ubolLog } from './debug.js';
 
 /******************************************************************************/
 
-const MENU_CREATE_FILTER = 'ubol-create-custom-filter';
 const MENU_REMOVE_SITE_FILTERS = 'ubol-remove-site-custom-filters';
 
 const MENU_CONTEXTS = [
@@ -60,20 +60,12 @@ export async function createContextMenus() {
     if ( menus === undefined ) { return; }
     try {
         await menus.removeAll();
-        const common = {
-            contexts: MENU_CONTEXTS,
-            documentUrlPatterns: MENU_DOCUMENT_PATTERNS,
-        };
-        menus.create({
-            id: MENU_CREATE_FILTER,
-            title: i18n.getMessage('pickerTipEnter') || 'Create a custom filter',
-            ...common,
-        });
         menus.create({
             id: MENU_REMOVE_SITE_FILTERS,
             title: i18n.getMessage('contextMenuRemoveSiteFilters') ||
                 'Remove all custom filters for this site',
-            ...common,
+            contexts: MENU_CONTEXTS,
+            documentUrlPatterns: MENU_DOCUMENT_PATTERNS,
         });
     } catch (reason) {
         ubolLog(`createContextMenus/${reason}`);
@@ -86,31 +78,11 @@ export function onContextMenuClicked(info, tab) {
     const tabId = tab?.id;
     if ( typeof tabId !== 'number' || tabId < 0 ) { return; }
     switch ( info.menuItemId ) {
-    case MENU_CREATE_FILTER:
-        return openPicker(tabId);
     case MENU_REMOVE_SITE_FILTERS:
         return removeSiteCustomFilters(tabId, info.pageUrl || tab.url);
     default:
         break;
     }
-}
-
-/******************************************************************************/
-
-// Same as the popup's "Create a custom filter" button.
-
-function openPicker(tabId) {
-    if ( browser.scripting === undefined ) { return; }
-    return browser.scripting.executeScript({
-        files: [
-            '/js/scripting/css-procedural-api.js',
-            '/js/scripting/tool-overlay.js',
-            '/js/scripting/picker.js',
-        ],
-        target: { tabId },
-    }).catch(reason => {
-        ubolLog(`openPicker/${reason}`);
-    });
 }
 
 /******************************************************************************/
