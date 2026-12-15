@@ -371,6 +371,10 @@
     "message": "Create a custom filter",
     "description": "Label for the menu entry to create cosmetic filters"
   },
+  "contextMenuRemoveSiteFilters": {
+    "message": "Remove all custom filters for this site",
+    "description": "Label for the context menu entry which removes all the custom filters of the current site"
+  },
   "unpickerTipEnter": {
     "message": "Remove a custom filter",
     "description": "Label for the menu entry to delete cosmetic filters"

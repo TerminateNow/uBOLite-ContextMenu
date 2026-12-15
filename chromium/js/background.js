@@ -131,6 +131,11 @@ import {
     updateCompiledFilters,
 } from './compiled-filters.js';
 
+import {
+    createContextMenus,
+    onContextMenuClicked,
+} from './context-menu.js';
+
 import { deferredTasks } from './deferred-tasks.js';
 import { dnr } from './ext-compat.js';
 import { setPopupBlockMode } from './prevent-popup.js';
@@ -915,6 +920,19 @@ browser.commands.onCommand.addListener((...args) => {
         onCommand(...args);
     });
 });
+
+if ( browser.contextMenus ) {
+    // Context menu items persist until the extension is installed, updated or
+    // reloaded.
+    runtime.onInstalled.addListener(( ) => {
+        createContextMenus();
+    });
+    browser.contextMenus.onClicked.addListener((...args) => {
+        isFullyInitialized.then(( ) => {
+            onContextMenuClicked(...args);
+        });
+    });
+}
 
 browser.alarms.onAlarm.addListener(alarm => {
     if ( alarm.name !== 'deferredJobs' ) { return; }

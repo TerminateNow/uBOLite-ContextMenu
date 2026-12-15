@@ -328,6 +328,7 @@
   "permissions": [
     "activeTab",
     "alarms",
+    "contextMenus",
     "declarativeNetRequest",
     "offscreen",
     "scripting",
